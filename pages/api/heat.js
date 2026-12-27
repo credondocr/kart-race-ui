@@ -26,12 +26,7 @@ export default async function handler(req, res) {
   const source = PAGE + id;
   try {
     const heat = parseHeat(await (await get(source, 15000)).text());
-    // Top RPM is drawn by a script on the ClubSpeed page, so it comes from the JSON instead.
-    const rpm = (previous.scoreboard ?? [])
-      .map((r) => ({ name: r.nickname, rpm: Number(r.rpm) }))
-      .sort((a, b) => b.rpm - a.rpm)
-      .slice(0, 3);
-    return res.status(200).json({ id, source, ...heat, rpm });
+    return res.status(200).json({ id, source, ...heat });
   } catch (e) {
     console.error(e);
     return res.status(200).json({ source, error: 'parse' });

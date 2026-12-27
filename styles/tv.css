@@ -48,11 +48,10 @@
 .tv footer{display:flex;gap:24px}
 .tv .box{background:#161a20;border-radius:20px;padding:8px 28px}
 .tv .grow{flex:1}
-.tv .today{font-size:22px}
+.tv .day{flex:0 0 600px}
+.tv .today{font-size:28px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv .recs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .tv .recs div{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline}
 .tv .recs span{font-size:18px;color:#9aa1ac;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tv .recs span:first-child{grid-column:1/-1}
 .tv .recs b{font-size:36px}
-.tv .rpm{display:flex;gap:40px;font-size:22px}
-.tv .rpm b{display:block;font-size:32px}

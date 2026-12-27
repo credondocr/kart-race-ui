@@ -50,7 +50,7 @@ function Results() {
 }
 
 function Board({ heat }) {
-  const { drivers, records, rpm, today } = heat;
+  const { drivers, records, today } = heat;
   const wide = drivers.length <= 4;
   const most = Math.max(0, ...drivers.map((d) => d.laps.length));
   const rows = wide ? Math.max(9, Math.ceil(most / 2)) : Math.max(18, most);
@@ -100,7 +100,7 @@ function Board({ heat }) {
 
       <footer>
         {today.length > 0 && (
-          <div className="box">
+          <div className="box day">
             <h2>MEJORES DE HOY</h2>
             {today.slice(0, 3).map((row, i) => <div className="today" key={i}>{row.join(' · ')}</div>)}
           </div>
@@ -115,10 +115,6 @@ function Board({ heat }) {
               </div>
             ))}
           </div>
-        </div>
-        <div className="box">
-          <h2>TOP RPM</h2>
-          <div className="rpm">{rpm.map((r, i) => <div key={r.name}>{i + 1}. {r.name}<b>{r.rpm}</b></div>)}</div>
         </div>
       </footer>
     </div>
