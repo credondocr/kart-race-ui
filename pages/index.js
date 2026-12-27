@@ -1,18 +1,5 @@
-import PrintedLeaderboard from "../components/PrintedLeaderboard";
-import RaceLeaderboard from "../components/RaceLeaderboard";
+import TvLeaderboard from "../components/TvLeaderboard";
 
-
-const Home = () => {
-  return (
-    <div>
-      {/* Header con el logo centrado */}
-
-      <main>
-        <PrintedLeaderboard/>
-        {/* <RaceLeaderboard /> */}
-      </main>
-    </div>
-  );
-};
+const Home = () => <TvLeaderboard />;
 
 export default Home;

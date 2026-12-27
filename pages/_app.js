@@ -1,6 +1,7 @@
 import '../styles/globals.css'
 import '../styles/leaderboard.css'; 
 import '../styles/race-table.css'; 
+import '../styles/tv.css';
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Script from 'next/script';

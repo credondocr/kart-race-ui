@@ -1,0 +1,379 @@
+
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head><title>
+
+</title>
+    <script src="https://code.jquery.com/jquery-1.10.1.min.js"></script>
+   <script language="javascript">
+
+	    function getParameterByName(name, url) {
+	        if (!url) url = window.location.href;
+	        name = name.replace(/[\[\]]/g, "\\$&");
+	        var regex = new RegExp("[?&]" + name + "(=([^&#]*)|&|#|$)"),
+                results = regex.exec(url);
+	        if (!results) return null;
+	        if (!results[2]) return '';
+	        return decodeURIComponent(results[2].replace(/\+/g, " "));
+	    }
+
+	    $(document).ready(function () {
+	
+
+
+		
+		
+		
+	        $.getJSON('/api/index.php/races/scoreboard.json?heat_id=' + getParameterByName("HeatNo") + '&key=cs-dev', function (data) {
+	            console.log('heres the data!' + data);
+	            var scoreboard = data;
+	            console.log(scoreboard.scoreboard[0].fastest_lap_time)
+	            var bestLaptimes = [];
+				
+				
+				
+				
+				var headerRow = "<tr><td></td><td>Top RPM</td><td></td></tr>";
+	           	var topRPMRows = "<table>" + headerRow + "<tr><td>Position</td><td>Full Name</td> <td>RPM</td></tr>";
+				
+
+	            for (i = 0; i < scoreboard.scoreboard.length; i++) {
+	                var fastestLapTime = scoreboard.scoreboard[i].fastest_lap_time;
+					var rpm = scoreboard.scoreboard[i].rpm;
+					var firstName = scoreboard.scoreboard[i].first_name;
+					var lastName = scoreboard.scoreboard[i].last_name;
+					var fullName = firstName + ' ' + lastName
+					
+	                var lastChar = fastestLapTime.substr(fastestLapTime.length - 1)
+	                if (lastChar === '0') {
+	                    fastestLapTime = fastestLapTime.substring(0, fastestLapTime.length - 1)
+	                }
+
+	                // supports 29,4
+	                var lastChar2 = fastestLapTime.substr(fastestLapTime.length - 1)
+	                if (lastChar2 === '0') {
+	                    fastestLapTime = fastestLapTime.substring(0, fastestLapTime.length - 1)
+	                }
+
+
+	
+					var rpmPosition = i + 1;
+	                bestLaptimes.push(fastestLapTime);
+					topRPMRows += "<tr><td>" + rpmPosition + "</td><td>"+ fullName +"</td> <td>" + rpm  + "</td></tr>";
+					
+	            }
+				
+				console.log("We made it hither!");
+				topRPMRows += "</table>"
+				console.log("topRPMRows:" + topRPMRows);
+				
+				
+				$("#topRPM").append(topRPMRows)
+				
+
+	            // Highlight best lap times
+	            $("#dg td").each(function (key, td) {
+	                var columnNumber = $(this).parent().children().index($(this));
+	                if ($(td).text().replace(',', '.') == bestLaptimes[columnNumber - 1]) {
+	                    $(td).attr('class', 'bestTime');
+	                }
+	            });
+
+	            // Remove "Lap" from the header row
+	            $("#dg td:first").text('');
+
+	            //Make tables striped
+	            $("table tbody tr:even").addClass("even");
+	            $("table tbody tr:odd").addClass("odd");
+	            $("#dg td:first-child").addClass("avgcolumn");
+				
+				
+			
+				
+				
+	        });
+	    });
+
+
+    </script>
+
+    <style type="text/css">
+        body
+        {
+            font: 0.8em arial, sans-serif;
+            margin: 1em;
+            padding: 0;
+        }
+
+        @media print
+        {
+            html, body
+            {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .footerImage
+            {
+                position: absolute;
+                bottom: 0;
+            }
+        }
+
+        .bestTime
+        {
+            color: #fff;
+	    border: 1px solid black;
+	    font-weight: bold;
+            background-color: rgba(0,0,0,1);
+            background-color: black;
+            background: black;
+        }
+
+        .header
+        {
+            width: 100%;
+        }
+
+            .header .label,
+            .header .value
+            {
+                font-size: 1.5em;
+            }
+
+            .header .label
+            {
+                background-color: #eee;
+                font-weight: bold;
+                text-align: right;
+                padding: 0 5px;
+            }
+
+            .header .value
+            {
+                text-align: left;
+            }
+
+        .dgheader
+        {
+            background-color: #eee;
+            font-weight: bold;
+            width: 80px;
+        }
+
+        #dg td,
+        #dg td
+        {
+        }
+
+        .position
+        {
+            text-align: center;
+            width: 100%;
+            background-color: #eee;
+            font-size: 0.7em;
+        }
+
+        #dg td,
+        #dgTopPersonalTimes td
+        {
+            width: 80px;
+            text-align: center;
+        }
+
+        #dg .racername,
+	#dgTopPersonalTimes td {
+        {
+            text-align: center;
+            width: 100px;
+            clear: left;
+        }
+        .image
+        {
+            width: 100%;
+        }
+
+        .headerImage
+        {
+            margin-bottom: 10px;
+        }
+
+        .footerImage
+        {
+            margin-top: 10px;
+        }
+
+        .even
+        {
+            background-color: #eee;
+        }
+
+        .odd
+        {
+            background-color: #fff;
+        }
+
+        #dgRecords tr td, #dgBestLTimes tr td
+        {
+            padding: 5px;
+        }
+
+        #dgTopPersonalTimes
+        {
+            margin-left: 53px;
+        }
+
+        .avgcolumn
+        {
+            width: 50px !important;
+            max-width: 50px !important;
+        }
+
+        .footer td
+        {
+            padding-top: 30px;
+            background-color: white;
+        }
+
+        .ellipsis
+        {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            -o-text-overflow: ellipsis;
+        }
+
+        .toptimesheader
+        {
+            background-color: #555555;
+            color: white;
+            font-weight: bold;
+        }
+        h1, h3 {
+            margin: 0
+        }
+        #top {
+            width: 800px;
+        }
+        #top .even, #top .odd {
+            background-color: #fff;
+        }
+
+        div.brdrd {
+            text-align: center; border: 1px solid black; border-radius: 5px; margin: 10px 0px; padding: 10px 0px font-size: 1.3em; font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+    <form method="post" action="./allracersresults-frcostarica.aspx?HeatNo=258556" id="form1">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+
+<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="50413863" />
+        <div>
+            <table id="top" class="header">
+                <tr>
+                    <td>
+                        <img alt="" src="image1.jpg" width="300" height="105" />
+                    </td>
+    		    <td rowspan="2" style="text-align: center;"><h1>RESULTADOS</h1><h3><span id="lblHeatDate">25/12/2026 22:27:00</span> | <span id="lblHeatName">7 min Heat</span> </td>
+                </tr>
+	        <tr>
+                    <td>+(506) 2582-2702 | info@fiklindora.com | www.fiklindora.com</td>
+                </tr>
+            </table>
+    	    <div class="brdrd" style="text-align: center; border: 1px solid black; border-radius: 5px; margin: 10px 0px; padding: 10px 0px font-size: 1.3em; font-weight: 800;">Revise sus tiempos desde su celular en: FIK.CR</div>
+            <br />
+            <table cellspacing="0" id="dg">
+	<tr class="dgheader ellipsis">
+		<td>Lap</td><td><div class='position'>1st place</div><div class='racername ellipsis'>17: Rafa05</div></td><td><div class='position'>2nd place</div><div class='racername ellipsis'>8: boade</div></td><td><div class='position'>3rd place</div><div class='racername ellipsis'>9: Adrian</div></td>
+	</tr><tr>
+		<td>1</td><td>22,462</td><td>42,506</td><td>28,923</td>
+	</tr><tr>
+		<td>2</td><td>23,716</td><td>23,419</td><td>28,931</td>
+	</tr><tr>
+		<td>3</td><td>23,357</td><td>23,382</td><td>31,826</td>
+	</tr><tr>
+		<td>4</td><td>23,109</td><td>23,996</td><td>28,164</td>
+	</tr><tr>
+		<td>5</td><td>24,067</td><td>23,979</td><td>27,787</td>
+	</tr><tr>
+		<td>6</td><td>22,635</td><td>22,767</td><td>28,007</td>
+	</tr><tr>
+		<td>7</td><td>22,987</td><td>22,925</td><td>29,039</td>
+	</tr><tr>
+		<td>8</td><td>22,953</td><td>22,89</td><td>29,037</td>
+	</tr><tr>
+		<td>9</td><td>22,952</td><td>22,545</td><td>28,624</td>
+	</tr><tr>
+		<td>10</td><td>22,145</td><td>23,053</td><td>28,942</td>
+	</tr><tr>
+		<td>11</td><td>24,62</td><td>22,379</td><td>28,593</td>
+	</tr><tr>
+		<td>12</td><td>22,418</td><td>23,244</td><td>28,084</td>
+	</tr><tr>
+		<td>13</td><td>23,352</td><td>26,04</td><td>28,392</td>
+	</tr><tr>
+		<td>14</td><td>22,699</td><td>30,279</td><td>29,382</td>
+	</tr><tr>
+		<td>15</td><td>23,363</td><td>23,108</td><td>&nbsp;</td>
+	</tr><tr>
+		<td>16</td><td>26,673</td><td>22,521</td><td>&nbsp;</td>
+	</tr><tr>
+		<td>17</td><td>23,76</td><td>&nbsp;</td><td>&nbsp;</td>
+	</tr><tr class="footer">
+		<td>Avg</td><td>23,425</td><td>23,768</td><td>28,831</td>
+	</tr>
+</table>
+
+<div style="padding-top: 20px; padding-left: 0px;">
+<strong>Historial de mejores 3 vueltas:</strong>
+</div>
+<div style="padding-left: 75px">
+            <table cellspacing="0" id="dgTopPersonalTimes">
+	<tr>
+		<td>00:22:067</td><td>00:22:379</td><td>00:27:787</td>
+	</tr><tr>
+		<td>00:22:145</td><td>00:22:390</td><td>00:28:007</td>
+	</tr><tr>
+		<td>00:22:355</td><td>00:22:391</td><td>00:28:084</td>
+	</tr><tr>
+		<td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td>
+	</tr>
+</table>
+</div>
+    	    <div class="brdrd" style="text-align: center; border: 1px solid black; border-radius: 5px; margin: 10px 0px; padding: 10px 0px font-size: 1.3em; font-weight: 800;">Revise sus tiempos desde su celular en: FIK.CR</div>
+            <div style="width: 800px;">
+                <div style="float: left; width: 300px;">
+                    <table cellspacing="0" id="dgBestLTimes">
+	<tr class="toptimesheader">
+		<td align="left" colspan="2">BEST TIMES</td><td align="right">Today</td>
+	</tr>
+</table>
+                </div>
+
+                <div style="float: left; width: 400px;">
+                    <table cellspacing="0" id="dgRecords">
+	<tr class="toptimesheader">
+		<td colspan="4">RECORDS</td>
+	</tr><tr>
+		<td>This week</td><td>Piloto Demo</td><td>00:20:157</td><td>23/12/2026</td>
+	</tr><tr>
+		<td>This Month</td><td>Piloto Demo</td><td>00:20:157</td><td>23/12/2026</td>
+	</tr><tr>
+		<td>This year</td><td>Engines Spot</td><td>00:20:008</td><td>13/11/2026</td>
+	</tr><tr>
+		<td>All Time</td><td>Eeeeeeezra</td><td>00:20:006</td><td>21/9/2024</td>
+	</tr>
+</table>
+                </div>
+
+            </div>
+        </div>
+    </form>
+<div id="topRPM"></div>
+</body>
+</html>
