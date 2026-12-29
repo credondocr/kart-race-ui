@@ -4,6 +4,8 @@ import { Roboto_Condensed } from 'next/font/google';
 import { useEffect, useState } from 'react';
 
 const font = Roboto_Condensed({ subsets: ['latin'], style: ['normal', 'italic'] });
+// Asked straight from the TV (ClubSpeed allows it), so waiting for a heat costs nothing on Vercel.
+const LAST_HEAT = 'https://fklindora.clubspeedtiming.com/api/index.php/races/previous.json?track=1&key=cs-dev';
 // The logo the ClubSpeed page already serves.
 const LOGO = 'https://frcostarica.clubspeedtiming.com/privatewww/image1.jpg';
 const COLORS = ['#f5c542', '#c7ced8', '#cd7f4a'];
@@ -25,15 +27,30 @@ function Results() {
   useEffect(() => {
     let timer;
     let alive = true;
+    let shown;
+    // Local preview of an older race: /?heat=258553 (ignored in production).
+    const preview = process.env.NODE_ENV !== 'production' && new URLSearchParams(location.search).get('heat');
+    const json = async (url) => {
+      const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
+      if (!res.ok) throw new Error(`${url}: ${res.status}`);
+      return res.json();
+    };
     const load = async () => {
+      let wait = 10000;
+      // On a network or upstream failure the last good results stay on screen.
       try {
-        const res = await fetch(`/api/heat${location.search}`, { signal: AbortSignal.timeout(30000) });
-        // On a network or upstream failure the last good results stay on screen.
-        if (res.ok && alive) setHeat(await res.json());
+        const id = preview || String((await json(LAST_HEAT)).race.id);
+        if (id !== shown) {
+          const next = await json(`/api/heat?id=${id}`);
+          if (alive) setHeat(next);
+          // A page we could not read is retried, but not every 10 seconds.
+          if (next.error) wait = 60000;
+          else shown = id;
+        }
       } catch (e) {
         console.error(e);
       }
-      if (alive) timer = setTimeout(load, 10000);
+      if (alive) timer = setTimeout(load, wait);
     };
     // The layout is drawn at 1920x1080 and scaled to whatever the TV reports.
     const fit = () => document.documentElement.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
