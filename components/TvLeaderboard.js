@@ -1,4 +1,5 @@
 import Head from 'next/head';
+import { parseHeat } from '../lib/parse.mjs';
 import { QRCodeSVG } from 'qrcode.react';
 import { Roboto_Condensed } from 'next/font/google';
 import { useEffect, useState } from 'react';
@@ -6,6 +7,7 @@ import { useEffect, useState } from 'react';
 const font = Roboto_Condensed({ subsets: ['latin'], style: ['normal', 'italic'] });
 // Asked straight from the TV (ClubSpeed allows it), so waiting for a heat costs nothing on Vercel.
 const LAST_HEAT = 'https://fklindora.clubspeedtiming.com/api/index.php/races/previous.json?track=1&key=cs-dev';
+const PAGE = 'https://frcostarica.clubspeedtiming.com/privatewww/allracersresults-frcostarica.aspx?HeatNo=';
 // The logo the ClubSpeed page already serves.
 const LOGO = 'https://frcostarica.clubspeedtiming.com/privatewww/image1.jpg';
 const COLORS = ['#f5c542', '#c7ced8', '#cd7f4a'];
@@ -41,7 +43,16 @@ function Results() {
       try {
         const id = preview || String((await json(LAST_HEAT)).race.id);
         if (id !== shown) {
-          const next = await json(`/api/heat?id=${id}`);
+          const res = await fetch(`/api/heat?id=${id}`, { signal: AbortSignal.timeout(30000) });
+          if (!res.ok) throw new Error(`/api/heat: ${res.status}`);
+          const html = await res.text();
+          let next;
+          try {
+            next = { id, source: PAGE + id, ...parseHeat(html) };
+          } catch (e) {
+            console.error(e);
+            next = { source: PAGE + id, error: 'parse' };
+          }
           if (alive) setHeat(next);
           // A page we could not read is retried, but not every 10 seconds.
           if (next.error) wait = 60000;

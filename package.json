@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test"
+    "test": "node --test",
+    "deploy": "next build && npx wrangler pages deploy out --project-name fik-leaderboard --branch main"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",

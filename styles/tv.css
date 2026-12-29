@@ -1,5 +1,5 @@
 /* TV screen only: every rule is scoped to .tv so the other pages keep their styles. */
-.tv{position:fixed;inset:0;z-index:10;overflow:hidden;background:#0b0d10;color:#f4f5f7;font-variant-numeric:tabular-nums}
+.tv{position:fixed;inset:0;z-index:10;overflow:hidden;background:#0b0d10;color:#f4f5f7;font-variant-numeric:tabular-nums;pointer-events:none;user-select:none}
 .tv *{box-sizing:border-box;margin:0;padding:0}
 .tv .loading{display:grid;place-items:center;height:100%;font-size:4vw}
 .tv .fallback{width:100%;height:100%;border:0;background:#fff}
